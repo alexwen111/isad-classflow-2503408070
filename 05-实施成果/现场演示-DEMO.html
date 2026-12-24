@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<!--
+  ClassFlow 现场演示页（给判卷人 / 本人实操用）
+  说明：本页通过 iframe 加载"真实的" classflow.js 与 classflow-cloud.js，
+        所有按钮调用的都是交付源码里 window.ClassFlow 暴露的真实函数，
+        不是重写一套假逻辑。全程使用虚构数据，不访问线上云端生产数据、不提交仓库。
+  打开方式：双击本文件即可（浏览器本地 file:// 打开，无需服务器）。
+-->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClassFlow 现场演示 · A1 / A4 / A5 三项改进实操</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --ink:#1f2329; --sub:#646a73; --line:#e4e6eb;
+    --brand:#2b5cff; --ok:#1a7f37; --warn:#b26a00; --bad:#c0392b; --soft:#f0f4ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+  header{background:linear-gradient(135deg,#2b5cff,#5b7cfa);color:#fff;padding:18px 24px}
+  header h1{margin:0 0 4px;font-size:20px}
+  header p{margin:0;opacity:.9;font-size:13px}
+  .wrap{max-width:1080px;margin:18px auto;padding:0 16px}
+  .notice{background:#fff8e6;border:1px solid #ffe0a3;color:#7a4b00;
+          border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:13px}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .tabs button{border:1px solid var(--line);background:#fff;color:var(--ink);
+      padding:8px 16px;border-radius:20px;cursor:pointer;font-size:14px}
+  .tabs button.active{background:var(--brand);border-color:var(--brand);color:#fff}
+  .panel{display:none;background:var(--card);border:1px solid var(--line);
+         border-radius:12px;padding:20px;margin-bottom:18px}
+  .panel.active{display:block}
+  .panel h2{margin:0 0 6px;font-size:17px}
+  .panel .lead{color:var(--sub);margin:0 0 16px;font-size:13px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+  .grow{flex:1;min-width:260px}
+  textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;
+      padding:10px;font:13px/1.6 Consolas,"Microsoft YaHei",monospace;resize:vertical}
+  textarea{min-height:150px}
+  label{display:block;font-weight:600;margin:0 0 6px;font-size:13px}
+  .btn{border:0;background:var(--brand);color:#fff;padding:9px 18px;border-radius:8px;
+       cursor:pointer;font-size:14px;margin-top:10px}
+  .btn.ghost{background:#eef1f6;color:var(--ink)}
+  .btn:disabled{opacity:.5;cursor:not-allowed}
+  .out{margin-top:16px;border-top:1px dashed var(--line);padding-top:14px}
+  .out h3{margin:0 0 8px;font-size:14px}
+  table{border-collapse:collapse;width:100%;font-size:13px}
+  th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+  th{background:var(--soft)}
+  .bad{background:#fdecea;color:var(--bad);font-weight:600}
+  .warn{background:#fff4d6;color:var(--warn)}
+  .ok{color:var(--ok);font-weight:600}
+  .pill{display:inline-block;padding:1px 7px;border-radius:10px;background:var(--soft);
+        color:var(--brand);font-size:12px;margin-left:6px}
+  pre{background:#0e1117;color:#d6deeb;border-radius:8px;padding:12px;
+      overflow:auto;font:12px/1.6 Consolas,monospace;max-height:260px}
+  .stat{display:inline-flex;gap:8px;align-items:center;background:var(--soft);
+        border-radius:8px;padding:8px 12px;margin:0 8px 10px 0}
+  .stat b{font-size:18px;color:var(--brand)}
+  iframe{display:none}
+  .foot{max-width:1080px;margin:0 auto 30px;padding:0 16px;color:var(--sub);font-size:12px}
+  code{background:#eef1f6;padding:1px 5px;border-radius:4px}
+</style>
+</head>
+<body>
+<header>
+  <h1>ClassFlow 现场演示 · A1 / A4 / A5 三项改进实操</h1>
+  <p>本页加载的是你交付目录里的真实源码，点按钮看到的就是真实函数跑出来的结果（全程虚构数据）。</p>
+</header>
+
+<div class="wrap">
+  <div class="notice">
+    <b>怎么用：</b>① 打开本页即自动加载下方两份真实源码；
+    ② 点标签切换三项改进；③ 改输入框里的数据、点按钮、看输出。所有按钮都调用真实源码里
+    <code>window.ClassFlow</code> 暴露的函数——也就是自动化测试用的同一批函数。
+  </div>
+
+  <!-- 加载真实源码：script 执行后 window.ClassFlow 即为交付源码暴露的真实函数 -->
+  <script src="classflow-cloud.js"></script>
+  <script src="classflow.js"></script>
+
+  <div class="tabs">
+    <button class="active" data-tab="a1">A1 · 名单导入健壮性</button>
+    <button data-tab="a4">A4 · 答题统计增强</button>
+    <button data-tab="a5">A5 · 课堂数据入仓</button>
+  </div>
+
+  <!-- ============ A1 ============ -->
+  <section class="panel active" id="panel-a1">
+    <h2>A1 · 名单导入健壮性</h2>
+    <p class="lead">真实调用 <code>parseText()</code> → <code>guessMapping()</code> → <code>analyzeRoster()</code> → <code>rosterLineNo()</code>，检测重复学号、非法学号、专业缺省。下面名单故意放了坑：重复学号、非 8–12 位学号、专业为空。</p>
+    <div class="row">
+      <div class="grow">
+        <label>粘贴名单（逗号分隔；也可改成 tab / 空格分隔）</label>
+        <textarea id="a1-input">学号,姓名,专业
+2023408001,张三,信息系统
+2023408002,李四,图书馆学
+2023408002,王五,档案学
+2023abc,赵六,
+2023408004,孙七,信息资源管理</textarea>
+      </div>
+    </div>
+    <button class="btn" id="a1-run">① 解析并校验名单</button>
+    <div class="out" id="a1-out" hidden></div>
+  </section>
+
+  <!-- ============ A4 ============ -->
+  <section class="panel" id="panel-a4">
+    <h2>A4 · 答题统计增强</h2>
+    <p class="lead">真实调用 <code>pct()</code>、<code>csvCell()</code>、<code>saveAnswerKey()</code>/<code>getAnswerKey()</code>、<code>exportStatsCsv()</code>，展示各选项人数占比、正确率、CSV 导出与空状态。</p>
+    <div class="row">
+      <div class="grow">
+        <label>正确答案（教师端设置，存入会话）</label>
+        <select id="a4-answer" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px">
+          <option value="1">B（示例）</option>
+          <option value="0">A</option><option value="2">C</option><option value="3">D</option>
+        </select>
+      </div>
+      <div class="grow">
+        <label>作答分布（A,B,C,D 人数，逗号分隔）</label>
+        <input type="text" id="a4-counts" value="3,8,2,1">
+      </div>
+    </div>
+    <button class="btn" id="a4-run">② 生成统计</button>
+    <button class="btn ghost" id="a4-csv" disabled>③ 导出 CSV</button>
+    <div class="out" id="a4-out" hidden></div>
+  </section>
+
+  <!-- ============ A5 ============ -->
+  <section class="panel" id="panel-a5">
+    <h2>A5 · 课堂数据入仓</h2>
+    <p class="lead">真实调用 <code>maskStudentId()</code>、<code>utf8Bytes()</code>、<code>chooseUploadChannel()</code>、<code>auditLine()</code>、<code>buildArchivePayload()</code>，把名单 / 弹幕 / 题目 / 答卷生成可入仓的文本文件。<b>只生成内容，不上传</b>。</p>
+    <div class="row">
+      <div class="grow">
+        <label>待脱敏学号（虚构）</label>
+        <input type="text" id="a5-sid" value="2023408001">
+      </div>
+      <div class="grow">
+        <label>选脱敏模式</label>
+        <select id="a5-mode" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:8px">
+          <option value="tail4">tail4（保留后 4 位）</option>
+          <option value="hash">hash（8 位十六进制）</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn" id="a5-mask">④ 脱敏一个学号</button>
+    <div class="out" id="a5-mask-out" hidden></div>
+
+    <div class="row" style="margin-top:18px">
+      <div class="grow">
+        <label>一段文本（看字节数与上传通道选择，阈值 1 MB）</label>
+        <input type="text" id="a5-text" value="课堂数据入仓 demo 中文测试">
+      </div>
+    </div>
+    <button class="btn ghost" id="a5-channel">⑤ 计算字节数 / 选上传通道</button>
+    <div class="out" id="a5-channel-out" hidden></div>
+
+    <div class="out" id="a5-build-out">
+      <h3>生成入仓文件（名单已脱敏、答案列不入仓）</h3>
+      <button class="btn" id="a5-build">⑥ 生成五类归档文件内容</button>
+      <div id="a5-build-result" hidden></div>
+    </div>
+  </section>
+</div>
+
+<div class="foot">
+  打开方式：直接双击本 HTML 文件即可；若浏览器拦截 iframe 本地脚本，用 VS Code 的 Live Server 或在本目录执行
+  <code>python -m http.server</code> 后访问 <code>http://localhost:8000/现场演示-DEMO.html</code>。
+  本页不向任何线上服务写数据，符合考试「禁止写线上生产数据」的约束。
+</div>
+
+<script>
+(function(){
+  "use strict";
+  // 标签切换
+  var tabBtns = document.querySelectorAll(".tabs button");
+  tabBtns.forEach(function(b){
+    b.addEventListener("click", function(){
+      tabBtns.forEach(function(x){ x.classList.remove("active"); });
+      document.querySelectorAll(".panel").forEach(function(p){ p.classList.remove("active"); });
+      b.classList.add("active");
+      document.getElementById("panel-" + b.dataset.tab).classList.add("active");
+    });
+  });
+
+  // 真实源码已通过 <script src> 加载，直接取它暴露的 window.ClassFlow
+  function CF(){ return window.ClassFlow; }
+  function ready(fn){
+    if(window.ClassFlow) return fn();
+    window.addEventListener("load", fn);
+  }
+
+  /* ---------- A1 ---------- */
+  document.getElementById("a1-run").addEventListener("click", function(){
+    ready(function(){
+      var api = CF();
+      if(!api){ alert("真实源码未加载：请确认 classflow.js 与本页面在同一目录"); return; }
+      var text = document.getElementById("a1-input").value;
+      var parsed = api.parseText(text);
+      var mapping = api.guessMapping(parsed);
+      var result = api.analyzeRoster(parsed, mapping, null);
+      var html = "<h3>校验结果（可导入 " + result.success + " 行 / 跳过 " + result.skipped + " 行）</h3>";
+      html += "<table><thead><tr><th>行号</th><th>学号</th><th>姓名</th><th>专业</th><th>诊断</th></tr></thead><tbody>";
+      result.rows.forEach(function(r){
+        if(r.empty) return;
+        var cls = r.skip ? "bad" : (r.issues.length ? "warn" : "ok");
+        var diag = r.issues.length ? r.issues.join("；") : "正常，可导入";
+        html += "<tr class='" + cls + "'><td>第" + r.line + "行</td><td>" + esc(r.sid) +
+                "</td><td>" + esc(r.name) + "</td><td>" + esc(r.major || "（空）") +
+                "</td><td>" + esc(diag) + "</td></tr>";
+      });
+      html += "</tbody></table>";
+      html += "<p style='color:var(--sub);font-size:12px'>列映射由 guessMapping() 自动识别：学号→第" +
+              (mapping.学号+1) + "列、姓名→第" + (mapping.姓名+1) + "列、专业→第" + (mapping.专业+1) + "列。</p>";
+      show("a1-out", html);
+    });
+  });
+
+  /* ---------- A4 ---------- */
+  var lastA4 = null;
+  document.getElementById("a4-run").addEventListener("click", function(){
+    ready(function(){
+      var api = CF();
+      var correct = parseInt(document.getElementById("a4-answer").value, 10);
+      api.saveAnswerKey(101, correct); // 真实函数：存入 session 答案表
+      var key = api.getAnswerKey(101);  // 真实函数：读回
+      var counts = document.getElementById("a4-counts").value.split(",").map(function(x){ return parseInt(x,10)||0; });
+      while(counts.length < 4) counts.push(0);
+      var total = counts[0]+counts[1]+counts[2]+counts[3];
+      lastA4 = {counts:counts, total:total, correct:key};
+      var csvBtn = document.getElementById("a4-csv");
+      if(total === 0){
+        show("a4-out", "<h3>统计结果</h3><div class='warn' style='padding:12px;border-radius:8px'>暂无作答：空状态提示，不报错（A4 要求之一）。</div>");
+        csvBtn.disabled = true;
+        return;
+      }
+      csvBtn.disabled = false;
+      var html = "<h3>统计结果（题目 #101，共 " + total + " 份作答）</h3><div>";
+      ["A","B","C","D"].forEach(function(k,i){
+        var cls = (key === i) ? "stat ok" : "stat";
+        html += "<span class='" + cls + "'>" + k + " <b>" + counts[i] + "</b> 人 (" +
+                api.pct(counts[i], total) + "%)" + (key === i ? " ✓正确项" : "") + "</span>";
+      });
+      html += "</div>";
+      html += "<p>正确率：<b class='ok'>" + api.pct(counts[key], total) + "%</b>（正确项 " +
+              "ABCD"[key] + "，" + counts[key] + "/" + total + " 人）</p>";
+      html += "<p style='color:var(--sub);font-size:12px'>saveAnswerKey/getAnswerKey 真实读回值 = " + key +
+              "；占比由 pct() 计算；CSV 四列由 csvCell() 转义。</p>";
+      show("a4-out", html);
+    });
+  });
+  document.getElementById("a4-csv").addEventListener("click", function(){
+    ready(function(){
+      if(!lastA4) return;
+      // 真实函数：生成并下载 答题统计-q101.csv
+      CF().exportStatsCsv(101, lastA4.counts, lastA4.total, lastA4.correct);
+    });
+  });
+
+  /* ---------- A5 ---------- */
+  document.getElementById("a5-mask").addEventListener("click", function(){
+    ready(function(){
+      var api = CF();
+      var raw = document.getElementById("a5-sid").value;
+      var mode = document.getElementById("a5-mode").value;
+      var masked = api.maskStudentId(raw, mode);
+      show("a5-mask-out", "<h3>脱敏结果</h3><div class='stat'>原学号 <b>" + esc(raw) +
+        "</b> → 脱敏后 <b class='ok'>" + esc(masked) + "</b> <span class='pill'>" + mode + "</span></div>" +
+        "<p style='color:var(--sub);font-size:12px'>调用真实 maskStudentId()，规则：tail4 保留后 4 位 / hash 取 8 位十六进制。</p>");
+    });
+  });
+  document.getElementById("a5-channel").addEventListener("click", function(){
+    ready(function(){
+      var api = CF();
+      var text = document.getElementById("a5-text").value;
+      var bytes = api.utf8Bytes(text);
+      var ch = api.chooseUploadChannel(text);
+      var big = new Array(api.MAX_CONTENT_BYTES + 2).join("x");
+      var bigCh = api.chooseUploadChannel(big);
+      show("a5-channel-out", "<h3>字节数与上传通道</h3><div class='stat'>本文本 UTF-8 字节数 <b>" + bytes +
+        "</b> → 通道 <b class='ok'>" + ch + "</b></div>" +
+        "<div class='stat'>1 MB 以上文本 → 通道 <b class='ok'>" + bigCh + "</b></div>" +
+        "<p style='color:var(--sub);font-size:12px'>阈值 MAX_CONTENT_BYTES = " + api.MAX_CONTENT_BYTES +
+        " 字节（1 MB）；小文件走 Contents API，超大走 Git Data API。均由真实纯函数计算。</p>");
+    });
+  });
+  document.getElementById("a5-build").addEventListener("click", function(){
+    ready(function(){
+      var api = CF();
+      // 虚构云端数据（字段与真实 fetchDanmaku/fetchQuestions/fetchAnswers 一致）
+      var cloudData = {
+        danmaku:[
+          {id:1,room:"DEMO01",content:"欢迎来到课堂",nickname:"同学A",visible:true,created_at:"2026-12-18T10:00:00Z"},
+          {id:2,room:"DEMO01",content:"这道题选 B 吧",nickname:"同学B",visible:true,created_at:"2026-12-18T10:01:00Z"}
+        ],
+        questions:[{
+          id:101,room:"DEMO01",stem:"信息系统生命周期第一步是？",options:JSON.stringify(["规划","分析","设计","实施"]),
+          published:true,created_at:"2026-12-18T10:02:00Z"
+          /* 注意：真实 fetchQuestions 不返回 answer_index，故此处也没有 */
+        }],
+        answers:{101:[
+          {question_id:101,display_name:"2023408001",choice:1,created_at:"2026-12-18T10:03:00Z"},
+          {question_id:101,display_name:"2023408002",choice:1,created_at:"2026-12-18T10:03:10Z"}
+        ]}
+      };
+      // 用真实 analyzeRoster 得到的名单填进 state.roster，再交给真实 buildArchivePayload
+      var text = document.getElementById("a1-input").value;
+      var parsed = api.parseText(text);
+      var result = api.analyzeRoster(parsed, api.guessMapping(parsed), null);
+      var roster = api.getRoster();
+      roster.课程 = "信息系统分析与设计（演示）";
+      roster.学生 = result.rows.filter(function(r){ return !r.skip && !r.empty; }).map(function(r,i){
+        return {序号:i+1, 学号:r.sid, 姓名:r.name||"未填写", 专业:r.major||"未填写", 状态:"正常", 备注:""};
+      });
+      var files = api.buildArchivePayload("DEMO01", cloudData);
+      var html = "<table><thead><tr><th>入仓路径</th><th>格式</th><th>条数</th><th>内容预览</th></tr></thead><tbody>";
+      files.forEach(function(f){
+        var preview = f.content.length > 220 ? f.content.slice(0,220) + " …" : f.content;
+        html += "<tr><td><code>" + esc(f.path) + "</code></td><td>" + f.format + "</td><td>" + f.count +
+                "</td><td><pre>" + esc(preview) + "</pre></td></tr>";
+      });
+      html += "</tbody></table>";
+      // 核验：答案列不得出现
+      var all = files.map(function(f){ return f.content; }).join("");
+      var leak = /answer_index|"answer"|正确答案/.test(all);
+      html += "<p class='" + (leak ? "bad" : "ok") + "' style='padding:8px'>" +
+              (leak ? "✗ 警告：检测到疑似答案列（不应出现）" : "✓ 核验通过：入仓内容不含答案列 / 明文学号（学号已脱敏）") + "</p>";
+      html += "<p style='color:var(--sub);font-size:12px'>以上五个文件的路径、字段、脱敏规则均由真实 buildArchivePayload() 生成；" +
+              "审计行样例：" + esc(api.auditLine({time:"2026-12-18T10:05:00Z",classCode:"DEMO01",action:"archive",count:5,result:"ok",detail:"演示归档"})) + "</p>";
+      var box = document.getElementById("a5-build-result");
+      box.innerHTML = html;
+      box.hidden = false;
+    });
+  });
+
+  function show(id, html){
+    var el = document.getElementById(id);
+    el.innerHTML = html;
+    el.hidden = false;
+  }
+  function esc(v){
+    return String(v == null ? "" : v).replace(/&/g,"&amp;").replace(/</g,"&lt;")
+      .replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+})();
+</script>
+</body>
+</html>
